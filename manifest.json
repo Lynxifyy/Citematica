@@ -1,0 +1,12 @@
+{
+  "id": "citematica",
+  "name": "Citematica",
+  "version": "1.1.0",
+  "author": "CaramelClient Community",
+  "description": "3D holographic schematic builder for Bedrock 1.26.60. Project .litematic & .schem blueprints layer-by-layer, browse categorized builds from MineSchematic.com, track survival material lists, and customize the in-game UI between Minecraft Classic and Glassmorphic themes.",
+  "type": "preload-native",
+  "entry": "libcitematica.so",
+  "icon": "icon.png",
+  "abi": "arm64-v8a",
+  "min_client_version": "1.0.0"
+}
