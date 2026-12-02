@@ -1,5 +1,7 @@
 #pragma once
 
+#include "catalog_types.hpp"
+
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -8,33 +10,6 @@
 #include <vector>
 
 namespace litematica {
-
-enum class CatalogCategory : uint8_t {
-    Houses = 0,
-    Redstone,
-    Farms,
-    Medieval,
-    Modern,
-    Statues,
-    Other
-};
-
-struct CatalogEntry {
-    std::string id;
-    std::string slug;
-    std::string title;
-    std::string author;
-    CatalogCategory category = CatalogCategory::Other;
-    std::string raw_category;
-    std::vector<std::string> tags;
-    std::string page_url;
-    std::string download_url;
-    std::string thumbnail_url;
-    std::string description;
-    std::string file_format; // "litematic", "schem", "schematic", or empty
-    int64_t downloads = 0;
-    int64_t likes = 0;
-};
 
 struct CatalogParseResult {
     bool ok = false;

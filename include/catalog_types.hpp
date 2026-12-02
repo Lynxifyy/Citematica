@@ -143,6 +143,11 @@ struct CatalogEntry {
     std::string description;
     uint64_t created_timestamp = 0;
     bool is_builtin = false;
+    std::string slug;
+    std::string raw_category;
+    std::vector<std::string> tags;
+    std::string file_format; // "litematic", "schem", "schematic", or empty
+    uint64_t likes = 0;
 };
 
 enum class CatalogSortOrder : uint8_t {
@@ -221,6 +226,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Cozy beginner survival house built from oak logs, planks, cobblestone trim, and a compact porch.",
             .created_timestamp = 1733000100ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-watchtower",
@@ -236,6 +246,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Tall stone-brick and spruce lookout watchtower with battlements, spiral ladder shaft, and beacon-ready roof.",
             .created_timestamp = 1733000200ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-auto-smelter",
@@ -251,6 +266,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Hopper-fed starter smelting array with dual input/fuel chests and an automatic output collector.",
             .created_timestamp = 1733000300ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-crop-farm",
@@ -266,6 +286,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Fenced 9x9 farmland plot around a single water source with lantern posts and composter storage.",
             .created_timestamp = 1733000400ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-modern-micro-villa",
@@ -281,6 +306,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Clean white-concrete and tinted-glass two-story modern home with a cantilevered terrace.",
             .created_timestamp = 1733000500ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-creeper-statue",
@@ -296,6 +326,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Classic 2:1 pixel-scale stone and mossy-cobblestone creeper monument for base entrances.",
             .created_timestamp = 1733000600ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
         CatalogEntry{
             .id = "builtin-nether-portal-shrine",
@@ -311,6 +346,11 @@ inline std::vector<CatalogEntry> builtInStarterCatalog() {
             .description = "Ruined blackstone arch framing a standard Nether portal with soul-lantern accents.",
             .created_timestamp = 1733000700ULL,
             .is_builtin = true,
+            .slug = "",
+            .raw_category = "",
+            .tags = {},
+            .file_format = "",
+            .likes = 0,
         },
     };
 }

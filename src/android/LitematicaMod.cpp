@@ -27,14 +27,19 @@ constexpr const char* kModuleId = "citematica.main";
 
 class CitematicaMod {
 public:
+    static CitematicaMod& instance() {
+        static CitematicaMod s_instance;
+        return s_instance;
+    }
+
     bool load(pl::mod::ModContext& ctx) {
-        logger_ = &ctx.getLogger();
-        cache_ = std::make_unique<litematica::CatalogCache>(ctx.getDataDir() / "catalog_cache");
+        logger_ = &ctx.logger();
+        cache_ = std::make_unique<litematica::CatalogCache>(ctx.dataDir() / "catalog_cache");
 
         config_ = std::make_unique<pl::config::ConfigFile<litematica::LitematicaConfig>>(
             litematica::LitematicaConfig{},
-            ctx.getConfigDir() / "config.json",
-            ctx.getConfigDir() / "config.schema.json");
+            ctx.configDir() / "config.json",
+            ctx.configDir() / "config.schema.json");
         config_->load();
         config_->writeSchema();
 
@@ -122,10 +127,10 @@ public:
     }
 
     void openSchematicPicker() {
-        pl::input::openDocument("*/*", [](const char* path, void* ud) {
-            if (!path || !*path) return;
-            static_cast<CitematicaMod*>(ud)->loadSchematicFile(path);
-        }, this);
+        pl::input::openDocument("*/*", [](const pl::input::DocumentResult& result) {
+            if (!result.success || result.path.empty()) return;
+            instance().loadSchematicFile(result.path);
+        });
     }
 
     void toggleCatalog() {
@@ -281,7 +286,7 @@ private:
     }
 
     void registerMenu() {
-        pl::modmenu::ModuleBuilder(kModuleId, "Citematica")
+        (void)pl::modmenu::ModuleBuilder(kModuleId, "Citematica")
             .modId(kModId)
             .description("3D hologram blueprints, MineSchematic catalog, Minecraft/Glassmorphic UI & material list")
             .defaultEnabled(config_->value().enabled)
@@ -289,16 +294,16 @@ private:
                     config_->value().ui_theme_mode == 1 ? "Glassmorphic" : "Minecraft",
                     "Minecraft,Glassmorphic")
             .config("ui_glass_opacity", "Glass Opacity", pl::modmenu::ConfigType::SliderFloat,
-                    std::to_string(config_->value().ui_glass_opacity), 0.25f, 0.95f)
+                    std::to_string(config_->value().ui_glass_opacity), "0.25", "0.95")
             .config("layer_mode", "Layer Mode", pl::modmenu::ConfigType::Radio, "All", "All,Single,Below,Above")
             .config("active_layer_y", "Layer Y", pl::modmenu::ConfigType::SliderInt,
-                    std::to_string(config_->value().active_layer_y), -64.0f, 320.0f)
+                    std::to_string(config_->value().active_layer_y), "-64", "320")
             .config("ghost_alpha", "Ghost Opacity", pl::modmenu::ConfigType::SliderFloat,
-                    std::to_string(config_->value().ghost_alpha), 0.1f, 0.9f)
+                    std::to_string(config_->value().ghost_alpha), "0.1", "0.9")
             .config("render_wireframe", "Wireframe Outlines", pl::modmenu::ConfigType::Toggle,
                     config_->value().render_wireframe ? "true" : "false")
             .config("render_distance", "Render Distance", pl::modmenu::ConfigType::SliderInt,
-                    std::to_string(config_->value().render_distance), 16.0f, 128.0f)
+                    std::to_string(config_->value().render_distance), "16", "128")
             .onToggle([](std::string_view, bool en) { instance().onToggle(en); })
             .onConfigChanged([](std::string_view, std::string_view k, std::string_view v) {
                 instance().onConfigChanged(k, v);
@@ -307,7 +312,7 @@ private:
     }
 
     void registerButtons() {
-        pl::modmenu::ButtonBuilder("citematica.catalog", "Build Catalog")
+        (void)pl::modmenu::ButtonBuilder("citematica.catalog", "Build Catalog")
             .modId(kModId).moduleId(kModuleId).label("Catalog")
             .behavior(pl::modmenu::ButtonBehavior::Click)
             .stylePreset(pl::modmenu::ButtonStylePreset::Accent)
@@ -316,7 +321,7 @@ private:
             })
             .registerButton();
 
-        pl::modmenu::ButtonBuilder("citematica.load", "Load .litematic")
+        (void)pl::modmenu::ButtonBuilder("citematica.load", "Load .litematic")
             .modId(kModId).moduleId(kModuleId).label("Schem")
             .behavior(pl::modmenu::ButtonBehavior::Click)
             .onEvent([](std::string_view, pl::modmenu::ButtonEvent ev, float) {
@@ -324,7 +329,7 @@ private:
             })
             .registerButton();
 
-        pl::modmenu::ButtonBuilder("citematica.layer_up", "Layer +")
+        (void)pl::modmenu::ButtonBuilder("citematica.layer_up", "Layer +")
             .modId(kModId).moduleId(kModuleId).label("Y+")
             .behavior(pl::modmenu::ButtonBehavior::Click)
             .onEvent([](std::string_view, pl::modmenu::ButtonEvent ev, float) {
@@ -332,7 +337,7 @@ private:
             })
             .registerButton();
 
-        pl::modmenu::ButtonBuilder("citematica.layer_down", "Layer -")
+        (void)pl::modmenu::ButtonBuilder("citematica.layer_down", "Layer -")
             .modId(kModId).moduleId(kModuleId).label("Y-")
             .behavior(pl::modmenu::ButtonBehavior::Click)
             .onEvent([](std::string_view, pl::modmenu::ButtonEvent ev, float) {
@@ -357,7 +362,7 @@ private:
             std::lock_guard<std::mutex> lock(instance().mutex_);
             if (!instance().enabled_ || !instance().catalog_ui_.isOpen()) return false;
             auto sz = pl::modmenu::getHudSurfaceSize();
-            bool consumed = instance().catalog_ui_.handleTouch(ev.action, ev.x, ev.y, sz.first, sz.second);
+            bool consumed = instance().catalog_ui_.handleTouch(ev.action, ev.x, ev.y, sz.width, sz.height);
             if (consumed) instance().updateHudLocked();
             return consumed;
         });
@@ -383,8 +388,8 @@ private:
         std::vector<pl::modmenu::DrawCommand> cmds;
         if (catalog_ui_.isOpen()) {
             auto sz = pl::modmenu::getHudSurfaceSize();
-            float w = sz.first > 0 ? sz.first : 1280.0f;
-            float h = sz.second > 0 ? sz.second : 720.0f;
+            float w = sz.width > 0 ? sz.width : 1280.0f;
+            float h = sz.height > 0 ? sz.height : 720.0f;
             cmds = catalog_ui_.buildDrawCommands(w, h);
         } else if (config_->value().show_hud_summary) {
             std::string title = placement_.hasSchematic()
@@ -407,11 +412,6 @@ private:
             cmds.push_back(txt);
         }
         pl::modmenu::submitDrawCommands(kModuleId, cmds);
-    }
-
-    static CitematicaMod& instance() {
-        static CitematicaMod s_instance;
-        return s_instance;
     }
 
     pl::log::Logger* logger_ = nullptr;

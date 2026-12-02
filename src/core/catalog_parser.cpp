@@ -4,6 +4,7 @@
 #include <array>
 #include <cctype>
 #include <charconv>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <unordered_set>
@@ -431,8 +432,10 @@ private:
             }
         }
         double dval = 0.0;
-        const auto res = std::from_chars(num_sv.data(), num_sv.data() + num_sv.size(), dval);
-        if (res.ec != std::errc{}) {
+        const std::string num_copy(num_sv);
+        char* end = nullptr;
+        dval = std::strtod(num_copy.c_str(), &end);
+        if (end != num_copy.c_str() + num_copy.size()) {
             error = "Out-of-range JSON number";
             return false;
         }
@@ -1522,6 +1525,7 @@ CatalogCategory CatalogParser::normalizeCategory(std::string_view raw_category) 
     }
 
     // Exact canonical names first
+    if (iequals(trimmed, "all")) return CatalogCategory::All;
     if (iequals(trimmed, "houses") || iequals(trimmed, "house")) return CatalogCategory::Houses;
     if (iequals(trimmed, "redstone")) return CatalogCategory::Redstone;
     if (iequals(trimmed, "farms") || iequals(trimmed, "farm")) return CatalogCategory::Farms;
@@ -1599,6 +1603,7 @@ CatalogCategory CatalogParser::normalizeCategory(std::string_view raw_category,
 
 std::string_view CatalogParser::categoryToString(CatalogCategory category) noexcept {
     switch (category) {
+        case CatalogCategory::All:      return "All";
         case CatalogCategory::Houses:   return "Houses";
         case CatalogCategory::Redstone: return "Redstone";
         case CatalogCategory::Farms:    return "Farms";
